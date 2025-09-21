@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Job</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .section { margin-bottom: 20px; }
+    h3 { margin-bottom: 10px; }
+    input, textarea, select {
+      display: block;
+      margin: 5px 0 10px;
+      padding: 8px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <form id="jobForm">
+    <div class="section">
+      <h3>Client details</h3>
+      <input name="first_name" placeholder="First name" required>
+      <input name="last_name" placeholder="Last name" required>
+      <input name="phone" placeholder="Phone">
+      <input name="email" placeholder="Email">
+    </div>
+
+    <div class="section">
+      <h3>Job details</h3>
+      <input name="job_type" placeholder="Job type">
+      <input name="job_source" placeholder="Job source">
+      <textarea name="job_description" placeholder="Job description"></textarea>
+    </div>
+
+    <div class="section">
+      <h3>Service location</h3>
+      <input name="address" placeholder="Address">
+      <input name="city" placeholder="City">
+      <input name="state" placeholder="State">
+      <input name="zip" placeholder="Zip code">
+      <input name="area" placeholder="Area">
+    </div>
+
+    <div class="section">
+      <h3>Scheduled</h3>
+      <input type="date" name="date">
+      <input type="time" name="start_time">
+      <input type="time" name="end_time">
+    </div>
+
+    <button type="submit">Save to Pipedrive</button>
+  </form>
+
+  <script>
+    const API_TOKEN = "6f80d289aba1b421fd6a778da474ea135c885f2d";  
+    const API_URL = `https://api.pipedrive.com/v1/deals?api_token=${API_TOKEN}`;
+
+    document.getElementById("jobForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      const payload = {
+        title: `${data.first_name} ${data.last_name} - ${data.job_type}`,
+        value: 0,
+        custom_fields: {
+          phone: data.phone,
+          email: data.email,
+          address: data.address,
+          city: data.city,
+          state: data.state,
+          zip: data.zip,
+          area: data.area,
+          start_time: data.start_time,
+          end_time: data.end_time,
+        }
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          alert("Deal successfully created in Pipedrive!");
+          e.target.reset();
+        } else {
+          alert("Error: " + JSON.stringify(result));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Request failed!");
+      }
+    });
+  </script>
+</body>
+</html>
